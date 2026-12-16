@@ -1367,6 +1367,7 @@ func TestAnIgnoredSkipRequestIsReportedOnce(t *testing.T) {
 			}
 		})
 	}
+}
 
 // restartedBeforeTheResult is a Pod whose agent restarted after it recorded a
 // cold start, and before it wrote the result of the restore. The Pod has no
