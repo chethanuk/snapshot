@@ -84,7 +84,7 @@ func (w *NodeController) reopensOnSkipRequest(ctx context.Context, pod *corev1.P
 	if !w.skipRequestedAfterRefusal(pod) {
 		return false
 	}
-	if coldStarted(pod) {
+	if mayRunOwnCommand(pod) {
 		w.reportIgnoredSkipRequest(ctx, pod)
 		return false
 	}
