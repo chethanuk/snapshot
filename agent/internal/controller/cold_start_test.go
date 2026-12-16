@@ -1260,7 +1260,7 @@ func TestColdStartedReadsTheStatusOfThePod(t *testing.T) {
 	}
 }
 
-func TestSkipRequestDoesNotReopenAPodThatColdStarted(t *testing.T) {
+func TestSkipRequestReopensOnlyAPodThatDidNotColdStart(t *testing.T) {
 	refused := "Refused restore; this node cannot run the checkpoint: memory-limit: source 2Gi, target 1Gi"
 	status := func(state types.ColdStartState) string {
 		return fmt.Sprintf(`{"main":{"state":%q,"containerID":"c","podUID":"uid-1"}}`, state)
@@ -1332,7 +1332,7 @@ func TestSkipRequestDoesNotReopenAPodThatColdStarted(t *testing.T) {
 			}}
 			w := makeTestController(t, pod)
 
-			assert.Equal(t, tc.want, w.skipRequestedAfterRefusal(pod))
+			assert.Equal(t, tc.want, w.reopensOnSkipRequest(context.Background(), pod))
 		})
 	}
 }
@@ -1371,8 +1371,8 @@ func TestAnIgnoredSkipRequestIsReportedOnce(t *testing.T) {
 			w := makeTestController(t, pod)
 
 			// A resync reaches the check again, and it must not repeat the event.
-			w.reportIgnoredSkipRequest(context.Background(), pod)
-			w.reportIgnoredSkipRequest(context.Background(), pod)
+			w.reopensOnSkipRequest(context.Background(), pod)
+			w.reopensOnSkipRequest(context.Background(), pod)
 
 			events := eventsForReason(w.clientset.(*fake.Clientset), restoreSkipRequestIgnoredReason)
 			require.Len(t, events, tc.wantEvents)
